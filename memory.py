@@ -1,0 +1,1 @@
+# direkt github tan yapsam
