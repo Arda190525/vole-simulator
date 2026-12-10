@@ -1,1 +1,2 @@
-# direkt github tan yapsam
+# bence bağladım ne dersin
+# size geliyor mu
