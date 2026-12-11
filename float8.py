@@ -35,10 +35,13 @@ def to_python_float(byte):
         return -result
     return result 
 
+#Adds two one-byte values.
+#Input: Two-byte data.
+#Output: The sum of the two.
 def add_float8(byte1,byte2):
     sign1,exp1,man1 = decode(byte1)
     sign2,exp2,man2 = decode(byte2)
-    if  exp1>exp2:
+    if  exp1>exp2:        #To add two numbers, they must have the same exponent.So the smaller mantissa is shifted.
         slide=exp1-exp2
         man2 = man2 >> slide
         exp=exp1
@@ -47,10 +50,11 @@ def add_float8(byte1,byte2):
         man1 = man1 >> slide
         exp=exp2
     man=man1+man2
-    if man > 15:
+    if man > 15:     #Shifts the mantissa right by 1 bit and increments the exponent by 1 to preserve value.
         man = man>>1
         exp=exp+1
-    if exp>3:
+#If normalization pushes the 3-bit excess-4 exponent past +3 (to +4), a Float8Error is thrown instead of writing an invalid byte.
+    if exp>3:        
         raise Float8Error("FLOAT OVERFLOW")
     sign=sign1
     return encode(sign,exp,man)
