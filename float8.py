@@ -34,3 +34,25 @@ def to_python_float(byte):
     if sign==1:
         return -result
     return result 
+
+def add_float8(byte1,byte2):
+    sign1,exp1,man1 = decode(byte1)
+    sign2,exp2,man2 = decode(byte2)
+    if  exp1>exp2:
+        slide=exp1-exp2
+        man2 = man2 >> slide
+        exp=exp1
+    else:
+        slide=exp2-exp1
+        man1 = man1 >> slide
+        exp=exp2
+    man=man1+man2
+    if man > 15:
+        man = man>>1
+        exp=exp+1
+    if exp>3:
+        raise Float8Error("FLOAT OVERFLOW")
+    sign=sign1
+    return encode(sign,exp,man)
+
+    
