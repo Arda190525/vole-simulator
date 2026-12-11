@@ -1,5 +1,9 @@
 # float8.py - 8-bit floating-point module (Role C)
 
+#If the exponent exceeds +3 during addition, add_float8 cannot compute the result.
+class Float8Error(Exception) : 
+    pass
+
 # Splits a byte into sign, exponent, and mantissa.
 # Input: An integer from 0 to 255 (8 bits / 1 byte)
 # Output: (sign, exponent, mantissa); exponent is the actual value (from -4 to 3)
@@ -17,3 +21,16 @@ def encode(sign,exponent,mantissa):
     exponent = (exponent + 4)<<4 #Adds 4 to get the biased exponent and shifts left by 4.
     result = sign | exponent | mantissa #Combines the sign, exponent, and mantissa.
     return result
+
+#A function that takes a byte and converts it into a Python decimal number.
+#Input: a one-byte input.
+#Output: a decimal number.
+def to_python_float(byte):
+    sign,exponent,mantissa = decode(byte)
+    result = 2**exponent*mantissa/16 #4-bit mantissa has an implicit point to its left, so divide by 16 2^4 and multiply by 2^exponent
+    if result==0: #I added this if statement to prevent -0 — this is my design decision.
+        return 0.0
+    
+    if sign==1:
+        return -result
+    return result 
