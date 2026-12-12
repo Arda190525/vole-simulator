@@ -1,0 +1,8 @@
+; float overflow test: the simulator must stop at the 6 instruction
+00: 215A   ; R1 <- 5A (1.25)
+02: F103   ; print R1 as float
+04: 2278   ; R2 <- 78 (4)
+06: 2378   ; R3 <- 78 (4)
+08: 6423   ; R4 <- R2 + R3 (float) -> FLOAT OVERFLOW
+0A: F403   ; print R4 (should never run)
+0C: C000   ; halt (should never run)
