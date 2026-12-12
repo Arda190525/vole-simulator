@@ -1,0 +1,15 @@
+; float addition tests: full truncation, different signs, zero result
+00: 217A   ; R1 <- 7A (5)
+02: 2208   ; R2 <- 08 (1/32)
+04: 6312   ; R3 <- R1 + R2 (float)
+06: F303   ; print R3 as float
+08: 245C   ; R4 <- 5C (1.5)
+0A: 25DA   ; R5 <- DA (-1.25)
+0C: 6645   ; R6 <- R4 + R5 (float)
+0E: F603   ; print R6 as float
+10: 276C   ; R7 <- 6C (3)
+12: 28EC   ; R8 <- EC (-3)
+14: 6978   ; R9 <- R7 + R8 (float)
+16: F903   ; print R9 as float
+18: C000   ; halt
+  
