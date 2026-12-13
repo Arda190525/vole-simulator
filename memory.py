@@ -1,78 +1,80 @@
 import string
-#sınıf ve başlangıç listeleri
+
+
+# Hem memory.py hem vole.py tarafindan ortak kullanilan hex kontrol fonksiyonu
+def is_hex(s):
+    return len(s) > 0 and all(c in string.hexdigits for c in s)
+
+
 class Memory:
     def __init__(self):
         self.memory = [0] * 256
         self.start_memory = [0] * 256
 
-#okuma ve yazma metotları
     def read(self, address):
         return self.memory[address & 0xFF]
 
     def write(self, address, value):
         self.memory[address & 0xFF] = value & 0xFF
 
-#başlangıç değerini kopyalama ve değişkenleri bulmaya yarar
     def save_initial_state(self):
         self.start_memory = self.memory.copy()
 
     def get_modified_cells(self):
-        # Başlangıçtan farklı olan adres ve değerleri döndürür
         return [(i, self.memory[i]) for i in range(256) if self.memory[i] != self.start_memory[i]]
-    #dosyadan programı okuma ve hatalı satırları yakalama metodu
+
     def load_from_file(self, filename):
-        error_lines = []
+        error_list = []
         valid_entries = []
-        def is_hex(s): return all(c in string.hexdigits for c in s)
+
         try:
-            #dosyayı satır satır okur
-            with open(filename, "r", encoding="utf-8-sig") as file:
+            # ANSI veya farkli kodlamali dosyalardaki yorum satirlarinin cokmemesi icin errors="replace"
+            with open(filename, "r", encoding="utf-8-sig", errors="replace") as file:
                 for line_num, raw_line in enumerate(file, start=1):
-                    #yorum kısmını (;) ve boşlukları temizler
                     clean_line = raw_line.split(";")[0].strip()
                     if not clean_line:
                         continue
 
-                    #adres ve değer olarak ikiye böler
+                    if ":" not in clean_line:
+                        error_list.append((line_num, "missing ':'", clean_line))
+                        continue
+
                     parts = clean_line.split(":")
-                    if len(parts) != 2:
-                        error_lines.append(line_num)
+                    if len(parts) > 2:
+                        error_list.append((line_num, "multiple ':'", clean_line))
                         continue
 
                     addr_str = parts[0].strip()
                     val_str = parts[1].strip()
-                    if not is_hex(addr_str) or not is_hex(val_str):
-                        error_lines.append(line_num)
-                        continue
-                    #onaltılık (hex) ve boyut kontrolü yapar
-                    try:
-                        addr = int(addr_str, 16)
-                        val = int(val_str, 16)
-                        if (
-                            len(addr_str) != 2
-                            or len(val_str) not in (2, 4)
-                            or (addr == 0xFF and len(val_str) == 4)
-                        ):
-                            error_lines.append(line_num)
-                        else:
-                            valid_entries.append((addr, val_str))
-                    except ValueError:
-                        error_lines.append(line_num)
-        except (OSError, UnicodeDecodeError):
-            print(f"Dosya açilamadi veya okunamadi: {filename}")
-            return False
-        #hata varsa satır numaralarını yazdırır ve çalıştırmayı durdurur
-        if error_lines:
-            print(f"Error on lines: {error_lines}")
-            return False
 
-        #hatasız verileri belleğe yazar
+                    if not is_hex(addr_str):
+                        error_list.append((line_num, "invalid hex address", clean_line))
+                        continue
+
+                    if not is_hex(val_str):
+                        error_list.append((line_num, "invalid hex value", clean_line))
+                        continue
+
+                    addr = int(addr_str, 16)
+                    if len(addr_str) != 2:
+                        error_list.append((line_num, "address must be 2 hex digits", clean_line))
+                    elif len(val_str) not in (2, 4):
+                        error_list.append((line_num, "value must be 2 or 4 hex digits", clean_line))
+                    elif addr == 0xFF and len(val_str) == 4:
+                        error_list.append((line_num, "instruction overflows FF boundary", clean_line))
+                    else:
+                        valid_entries.append((addr, val_str))
+
+        except OSError:
+            return False, [(0, "file error", f"Could not open or read file '{filename}'")]
+
+        if error_list:
+            return False, error_list
+
         for addr, val_str in valid_entries:
             self.write(addr, int(val_str[:2], 16))
             if len(val_str) == 4:
                 self.write(addr + 1, int(val_str[2:], 16))
 
-        #başlangıç durumunu kaydeder
         self.save_initial_state()
-        return True
-    
+        return True, []
