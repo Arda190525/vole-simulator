@@ -70,6 +70,11 @@ class CPU:
             y = self.ir & 0xF
             xy = self.ir & 0xFF
 
+            before_regs = self.registers.copy()
+            before_mem = self.memory.memory.copy()
+            description = self._disassemble(opcode, r, x, y)
+            overflow_note = ""
+
 
             if opcode == 0:
                 self._stop(f"INVALID INSTRUCTION at PC={instruction_pc:02X}", instruction_pc)
@@ -90,7 +95,11 @@ class CPU:
                     overflow_note = f" OVERFLOW ({total})"
                 self.registers[r] = total & 0xFF
             elif opcode == 6:
-                self.registers[r] = add_float8(self.registers[x], self.registers[y])
+                try:
+                    self.registers[r] = add_float8(self.registers[x], self.registers[y])
+                except Float8Error as exc:
+                    self._stop(str(exc), instruction_pc)
+            
             elif opcode == 7:
                 self.registers[r] = self.registers[x] | self.registers[y]
             elif opcode == 8:
@@ -98,4 +107,68 @@ class CPU:
             elif opcode == 9:
                 self.registers[r] = self.registers[x] ^ self.registers[y]
 
+            elif opcode == 10:
+                if x != 0:
+                    self._stop(f"INVALID INSTRUCTION at PC={instruction_pc:02X}", instruction_pc)
+                else:
+                    value = self.registers[r]
+                    for _ in range(y):
+                        value = ((value >> 1) | ((value & 1) << 7)) & 0xFF
+                    self.registers[r] = value
+            elif opcode == 11:
+                if r == 0 or self.registers[r] == self.registers[0]:
+                    self.pc = xy
+            elif opcode == 12:
+                self._stop("HALT", instruction_pc)
+            elif opcode == 13:
+                if x != 0:
+                    self._stop(f"INVALID INSTRUCTION at PC={instruction_pc:02X}", instruction_pc)
+                else:
+                    self.registers[r] = self.memory.read(self.registers[y])
+            elif opcode == 14:
+                if x != 0:
+                    self._stop(f"INVALID INSTRUCTION at PC={instruction_pc:02X}", instruction_pc)
+                else:
+                    self.memory.write(self.registers[y], self.registers[r])
+            elif opcode == 15:
+                if x != 0 or y > 3:
+                    self._stop(f"INVALID INSTRUCTION at PC={instruction_pc:02X}", instruction_pc)
+                else:
+                    value = self.registers[r]
+                    if y == 0:
+                        rendered = hex8(value)
+                    elif y == 1:
+                        rendered = str(signed8(value))
+                    elif y == 2:
+                        rendered = repr(chr(value))
+                    else:
+                        rendered = str(to_python_float(value))
+                    self.outputs.append(rendered)
 
+
+            if trace:
+                changes = []
+
+                for idx, (old, new) in enumerate(zip(before_regs, self.registers)):
+                    if old != new:
+                        changes.append(f"R{idx:X}:{old:02X}->{new:02X}")
+
+                for addr, old in enumerate(before_mem):
+                    new = self.memory.read(addr)
+                    if old != new:
+                        changes.append(f"M[{addr:02X}]:{old:02X}->{new:02X}")
+
+                if overflow_note:
+                    changes.append(overflow_note.strip())
+
+                if not changes:
+                    changes.append("no state change")
+
+                self.trace_lines.append(
+                    f"{self.steps:04d} PC={instruction_pc:02X} IR={self.ir:04X} "
+                    f"{description} | " + ", ".join(changes)
+                )
+
+        return self
+
+    
