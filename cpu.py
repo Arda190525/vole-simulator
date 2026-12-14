@@ -27,11 +27,11 @@ class CPU:
     max_steps: int = 1000
 
     def _disassemble(self, op, r, x, y):
-        if op == 1: return f"LOAD R{r:X} <- M[{x:X}{y:X}]"
+        if op == 1: return f"LOAD R{r:X} <- [{x:X}{y:X}]"
         if op == 2: return f"LOAD R{r:X} <- {x:X}{y:X}"
-        if op == 3: return f"STORE M[{x:X}{y:X}] <- R{r:X}"
+        if op == 3: return f"STORE [{x:X}{y:X}] <- R{r:X}"
         if op == 4: return f"MOVE R{y:X} <- R{x:X}"
-        if op == 5: return f"ADD R{r:X} <- R{x:X} + R{y:X} (signed)"
+        if op == 5: return f"ADD R{r:X} <- R{x:X} + R{y:X}"
         if op == 6: return f"ADD R{r:X} <- R{x:X} + R{y:X} (float8)"
         if op == 7: return f"OR R{r:X} <- R{x:X} OR R{y:X}"
         if op == 8: return f"AND R{r:X} <- R{x:X} AND R{y:X}"
@@ -39,11 +39,11 @@ class CPU:
         if op == 10: return f"ROTATE R{r:X} right {y:X}"
         if op == 11: return f"JUMP if R{r:X} == R0 to {x:X}{y:X}"
         if op == 12: return "HALT"
-        if op == 13: return f"LOAD R{r:X} <- M[R{y:X}]"
-        if op == 14: return f"STORE M[R{y:X}] <- R{r:X}"
+        if op == 13: return f"LOAD R{r:X} <- [R{y:X}]"
+        if op == 14: return f"STORE [R{y:X}] <- R{r:X}"
         if op == 15:
-            modes = ["hex", "signed decimal", "ASCII", "float"]
-            return f"OUTPUT R{r:X} as {modes[y] if y < 4 else 'invalid mode'}"
+            modes = ["hex", "signed", "ASCII", "float"]
+            return f"OUT R{r:X} as {modes[y] if y < 4 else 'invalid mode'}"
         return f"INVALID OPCODE {op:X}"
 
     def _stop(self, reason, address):
@@ -140,7 +140,7 @@ class CPU:
                     elif y == 1:
                         rendered = str(signed8(value))
                     elif y == 2:
-                        rendered = repr(chr(value))
+                        rendered = chr(value)
                     else:
                         rendered = str(to_python_float(value))
                     self.outputs.append(rendered)
@@ -148,27 +148,23 @@ class CPU:
 
             if trace:
                 changes = []
-
-                for idx, (old, new) in enumerate(zip(before_regs, self.registers)):
-                    if old != new:
-                        changes.append(f"R{idx:X}:{old:02X}->{new:02X}")
-
-                for addr, old in enumerate(before_mem):
-                    new = self.memory.read(addr)
-                    if old != new:
-                        changes.append(f"M[{addr:02X}]:{old:02X}->{new:02X}")
-
+                if not self.halted and opcode in (1, 2, 5, 6, 7, 8, 9, 10, 13):
+                    changes.append(f"R{r:X}={self.registers[r]:02X}")
+                elif not self.halted and opcode == 4:
+                    changes.append(f"R{y:X}={self.registers[y]:02X}")
+                elif not self.halted and opcode == 3:
+                    changes.append(f"[{xy:02X}]={self.registers[r]:02X}")
+                elif not self.halted and opcode == 15:
+                    changes.append(f"output: {rendered}")
+                elif not self.halted and opcode == 14:
+                    changes.append(f"[{self.registers[y]:02X}]={self.registers[r]:02X}")
                 if overflow_note:
                     changes.append(overflow_note.strip())
-
-                if not changes:
-                    changes.append("no state change")
-
                 self.trace_lines.append(
-                    f"{self.steps:04d} PC={instruction_pc:02X} IR={self.ir:04X} "
-                    f"{description} | " + ", ".join(changes)
+                    f"{self.steps:6d} {instruction_pc:02X} {self.ir:04X}  "
+                    f"{description:<23}{', '.join(changes)}".rstrip()
                 )
-
         return self
+
 
     

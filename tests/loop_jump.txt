@@ -1,7 +1,10 @@
-00: 2003
-02: 2100
-04: 2201
-06: 5112
-08: B10C
-0A: B006
-0C: C000
+; Test: Loop and jump instructions
+; R1 increases until it equals R0
+
+00: 2003 ; R0 = 03
+02: 2100 ; R1 = 00
+04: 2201 ; R2 = 01
+06: 5112 ; R1 = R1 + R2
+08: B10C ; Jump to 0C if R1 equals R0
+0A: B006 ; Jump back to 06
+0C: C000 ; HALT

@@ -1,7 +1,7 @@
 OUTPUT:
   FB
   -5
-  'A'
+  A
 FINAL STATE:
   HALT at PC=1A after 14 steps
   R0=FB R1=FB R2=81 R3=41 R4=41 R5=C0 R6=1A R7=00
