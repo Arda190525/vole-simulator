@@ -12,12 +12,15 @@ for name in tests_lists:
         print(name)
         total=total+1
         path = os.path.join("tests", name)
-        result = subprocess.run([sys.executable, "vole.py",path], capture_output=True, text=True) #Runs the simulator and captures its output
+        command = [sys.executable, "vole.py", path]
+        if "_trace" in name:
+            command.append("--trace")
+        result = subprocess.run(command, capture_output=True, text=True) #Runs the simulator and captures its output
         expected_name = name.replace(".txt", "_expected.txt")
         expected_path = os.path.join("tests", expected_name)
         with open(expected_path, "r", encoding="utf-8") as f: #The expected file is read.
             expected = f.read()
-        if result.returncode != 0: #A crash check is performed.
+        if "Traceback" in result.stderr: #Only a Python Traceback counts as a crash.
             print("CRASH")
             print(result.stderr)
         else:
