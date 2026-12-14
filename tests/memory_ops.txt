@@ -1,0 +1,15 @@
+; Role A Test 1: Memory operations (1, 2, 3, D, E), output modes (F), and self-modifying code
+00: 20FB ; R0 <- FB (-5 in two's complement)
+02: 3080 ; [80] <- R0 (direct store to memory)
+04: 1180 ; R1 <- [80] (direct load from memory)
+06: F100 ; print R1 as hex
+08: F101 ; print R1 as signed decimal
+0A: 2281 ; R2 <- 81 (indirect memory address)
+0C: 2341 ; R3 <- 41 (ASCII 'A')
+0E: E302 ; [R2] i.e. [81] <- R3 (indirect store to memory)
+10: D402 ; R4 <- [R2] i.e. [81] (indirect load from memory)
+12: F402 ; print R4 as ASCII character
+14: 25C0 ; R5 <- C0 (HALT opcode)
+16: 261A ; R6 <- 1A (address of the next instruction)
+18: E506 ; [R6] i.e. [1A] <- R5 (overwrites instruction at 1A with C0)
+1A: 27FF ; becomes C0 before execution and halts here

@@ -2,12 +2,12 @@ import sys
 from memory import Memory, is_hex
 from cpu import CPU
 
-#Terminalde desteklenmeyen karakterlerin (emoji, bozuk bayt vb.) cokmeye yol acmasini onler
+#Prevents unsupported characters (emojis, malformed bytes, etc.) in the terminal from causing a crash
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(errors="replace")
 
 
-# Komut satiri argumanlarini (dosya, --trace, --start) okur ve kontrol eder
+# Reads and validates command-line arguments (file, --trace, --start)
 def parse_arguments(args):
     if len(args) < 2:
         print("Usage: python vole.py <program.txt> [--trace] [--start XY]")
@@ -41,7 +41,7 @@ def parse_arguments(args):
     return filename, trace_mode, start_addr
 
 
-# Yukleme hatalarini videodaki LOAD ERRORS bicimine gore yazdirir
+# Prints loading errors in the format shown as LOAD ERRORS in the video
 def print_load_errors(errors):
     print("LOAD ERRORS:")
     if len(errors) == 1 and errors[0][0] == 0:
@@ -57,7 +57,7 @@ def print_load_errors(errors):
     print(f"{len(errors)} error(s) found. Program not run.")
 
 
-# Program bittiginde son durumu videodaki FINAL STATE bicimine gore yazdirir
+# When the program finishes, it prints the final state according to the FINAL STATE format shown in the video
 def print_final_state(cpu, memory):
     print("FINAL STATE:")
     if "at PC=" in cpu.stop_reason:
@@ -65,13 +65,13 @@ def print_final_state(cpu, memory):
     else:
         print(f"  {cpu.stop_reason} at PC={cpu.stop_pc:02X} after {cpu.steps} steps")
 
-    # 16 yazmaci (R0-RF) iki satir halinde yazdirir
+    # Prints the 16 registers (R0–RF) in two rows
     first_row = " ".join(f"R{r:X}={cpu.registers[r]:02X}" for r in range(8))
     second_row = " ".join(f"R{r:X}={cpu.registers[r]:02X}" for r in range(8, 16))
     print("  " + first_row)
     print("  " + second_row)
 
-    # Degisen bellek hucrelerini tek satirda [80]=0C biciminde yazdirir
+    # Prints the changed memory cells on a single line in the format [80]=0C
     modified = memory.get_modified_cells()
     if not modified:
         print("  Changed memory: none")
@@ -80,7 +80,7 @@ def print_final_state(cpu, memory):
         print(f"  Changed memory: {changed_str}")
 
 
-# Ana calistirma akisi
+# Main execution flow
 def main():
     filename, trace_mode, start_addr = parse_arguments(sys.argv)
 
@@ -93,19 +93,19 @@ def main():
     cpu = CPU(memory)
     cpu.run(start=start_addr, trace=trace_mode)
 
-    # 1. OUTPUT bolumu (her satir iki boslukla girintili)
+    # 1. OUTPUT section (each line indented with two spaces)
     print("OUTPUT:")
     for line in cpu.outputs:
         print(f"  {line}")
 
-    # 2. TRACE bolumu (yalnizca --trace verildiyse)
+    # 2. TRACE section (only if --trace is provided)
     if trace_mode:
         print("TRACE:")
         print("  STEP PC IR    INSTRUCTION            EFFECT")
         for line in cpu.trace_lines:
             print(line)
 
-    # 3. FINAL STATE bolumu
+    # 3. FINAL STATE section
     print_final_state(cpu, memory)
 
 

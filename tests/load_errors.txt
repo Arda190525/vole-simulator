@@ -1,0 +1,8 @@
+; Role A Test 2: Load errors and edge cases
+00: 2005 ; valid instruction (line 2 - no error)
+02: 20: 05 ; invalid line: multiple ':' (line 3)
+; this is a comment line, should be skipped (line 4)
+0G: 2107 ; invalid line: non-hex address (line 5)
+04: 205 ; invalid line: 3-digit value (line 6)
+FF: 2201 ; invalid line: 4-digit instruction at FF overflows memory boundary (line 7)
+06: C000 ; valid instruction (line 8 - no error)

@@ -1,7 +1,7 @@
 import string
 
 
-# Hem memory.py hem vole.py tarafindan ortak kullanilan hex kontrol fonksiyonu
+# Hex check function used by both memory.py and vole.py
 def is_hex(s):
     return len(s) > 0 and all(c in string.hexdigits for c in s)
 
@@ -28,7 +28,7 @@ class Memory:
         valid_entries = []
 
         try:
-            # ANSI veya farkli kodlamali dosyalardaki yorum satirlarinin cokmemesi icin errors="replace"
+            # Use errors="replace" to prevent comment lines in files with ANSI or other encodings from breaking/corrupting
             with open(filename, "r", encoding="utf-8-sig", errors="replace") as file:
                 for line_num, raw_line in enumerate(file, start=1):
                     clean_line = raw_line.split(";")[0].strip()
