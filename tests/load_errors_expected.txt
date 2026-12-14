@@ -1,0 +1,6 @@
+LOAD ERRORS:
+  Line 3: multiple ':' in '02: 20: 05'
+  Line 5: invalid hex address '0G: 2107'
+  Line 6: value must be 2 or 4 hex digits '04: 205'
+  Line 7: instruction overflows FF boundary 'FF: 2201'
+4 error(s) found. Program not run.
