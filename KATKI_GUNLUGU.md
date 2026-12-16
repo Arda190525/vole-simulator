@@ -21,8 +21,8 @@
 | 14.12.2026 | Arda Temur (Rol C) | Runner geliştirildi (Traceback ile çökme kontrolü, _trace testleri için --trace desteği); videodaki 3 örnek program test olarak eklendi; tüm testler çalıştırılıp sonuçlar ekibe iletildi (5/7, kalan hatalar cpu.py trace biçimi ve ASCII çıktısı) | 2,5 | https://github.com/Arda190525/vole-simulator/commit/2f6456bdce9ad23761f0aec682fa538df39f1e7c |
 | 14.12.2026 | Yusuf Yiğit Beşli (Rol B) | CPU Trace formatı, ASCII çıktısı ve Disassembler düzeltildi. Overflow kontrolü doğrulandı, test programlarına açıklamalar eklendi. 9/9 test başarılı oldu. | 2 saat | https://github.com/Arda190525/vole-simulator/commit/7299b3da1a6a54ee179f89690d68a4c314dc14c2 |
 | 15.12.2026 | Arda Temur | Takımın test raporu (tests/TEST_REPORT.md) yazıldı; final raporunun 1, 3.3, 4, 5 ve 6. bölümleri yazıldı | 3 | https://github.com/Arda190525/vole-simulator/commit/bb9ff5faf68555e9e40890dbf599db72fb97b90e |
+| 15.12.2026 | Muhammed Berat Yilmaz | YZ Kullanım Beyanı (DIR) formu dolduruldu | 3 | — |
 | 15.12.2026 | Arda Temur | YZ Kullanım Beyanı (DIR) formu dolduruldu | 3 | — |
 | 16.12.2026 | Arda Temur | Rapor 3 sayfaya kısaltıldı ve PDF'e çevrildi; ekip videosu hazırlandı ve çekildi; DIR formu tamamlandı | 4 | — |
 | 16.12.2026 | Yusuf Yiğit Beşli (Rol B) | Proje videosu çekildi ve Yapay Zekâ Kullanım Beyanı (DIR) tamamlandı. | 3 saat |
-| 15.12.2026 | Muhammed Berat Yilmaz | YZ Kullanım Beyanı (DIR) formu dolduruldu | 3 | — |
 | 16.12.2026 | Muhammed Berat Yilmaz | Proje sunum videosu çekildi ve Final Report dosyası dolduruldu | 3.5 saat |
